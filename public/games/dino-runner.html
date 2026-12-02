@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dino Runner</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; background: #06070e; color: #f1f5f9;
+    font-family: system-ui, -apple-system, sans-serif; overflow: hidden; user-select: none;
+  }
+  .shell { display: flex; flex-direction: column; height: 100vh; padding: 14px; gap: 10px; }
+  .hud {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px; background: #0c0f1d; border: 1px solid rgba(34,211,238,0.24); border-radius: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+  .stats { display: flex; gap: 24px; }
+  .lbl { font-size: 11px; color: #94a3b8; display: block; }
+  .val { font-size: 18px; font-weight: 700; font-family: ui-monospace, monospace; color: #22d3ee; }
+  .stage {
+    position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+    background: #090c18; border: 1px solid rgba(232,121,249,0.28); border-radius: 12px; overflow: hidden;
+  }
+  canvas { display: block; max-width: 100%; max-height: 100%; cursor: pointer; }
+  .overlay {
+    position: absolute; inset: 0; background: rgba(6,7,14,0.8); backdrop-filter: blur(5px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 24px;
+  }
+  .overlay.hidden { display: none; }
+  .overlay h1 { font-size: 28px; font-weight: 800; color: #fde047; text-shadow: 0 0 18px rgba(251,146,60,0.5); }
+  .btn {
+    background: linear-gradient(135deg, #22d3ee, #06b6d4); color: #041016; border: none; border-radius: 8px;
+    padding: 10px 20px; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="hud">
+    <div class="stats">
+      <div><span class="lbl">Distance</span><span id="score" class="val">0</span></div>
+      <div><span class="lbl">Best</span><span id="best" class="val" style="color:#e879f9;">0</span></div>
+    </div>
+    <span style="font-size:13px;color:#94a3b8;">Space / Up / Click to Jump · Down to Duck</span>
+  </div>
+  <div class="stage">
+    <canvas id="c" width="780" height="420"></canvas>
+    <div id="overlay" class="overlay">
+      <h1 id="ovTitle">Dino Runner</h1>
+      <p id="ovDesc" style="color:#cbd5e1;font-size:14px;max-width:340px;">Leap over neon desert cacti and duck beneath swooping pterodactyls at sunset.</p>
+      <button id="startBtn" class="btn" type="button">Start Run</button>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const overlay = document.getElementById('overlay');
+  const ovTitle = document.getElementById('ovTitle');
+  const ovDesc = document.getElementById('ovDesc');
+  const startBtn = document.getElementById('startBtn');
+  const scoreEl = document.getElementById('score');
+  const bestEl = document.getElementById('best');
+
+  const bgImg = new Image();
+  bgImg.src = '/src/assets/images/game_bg_desert_sunset_1796249154610.jpg';
+  let bgReady = false;
+  bgImg.onload = () => { bgReady = true; };
+
+  const W = canvas.width, H = canvas.height, GROUND = H - 62;
+  let state = 'MENU', score = 0, best = Number(localStorage.getItem('dino_best') || 0);
+  let speed = 6.4, tick = 0, nextSpawn = 55, bgOffset = 0;
+  let dino = { x: 84, y: GROUND - 50, w: 42, h: 50, vy: 0, duck: false, grounded: true };
+  let obstacles = [];
+  bestEl.textContent = best;
+
+  function startRun() {
+    score = 0; speed = 6.4; tick = 0; nextSpawn = 50; obstacles = [];
+    dino = { x: 84, y: GROUND - 50, w: 42, h: 50, vy: 0, duck: false, grounded: true };
+    scoreEl.textContent = '0'; state = 'PLAYING'; overlay.classList.add('hidden');
+  }
+
+  function jump() {
+    if (state !== 'PLAYING') return startRun();
+    if (dino.grounded) { dino.vy = -12.8; dino.grounded = false; }
+  }
+
+  function update() {
+    if (state !== 'PLAYING') return;
+    tick++;
+    bgOffset = (bgOffset + speed * 0.25) % W;
+    if (tick % 5 === 0) {
+      score += 1; scoreEl.textContent = score;
+      speed = Math.min(13.5, 6.4 + score * 0.004);
+    }
+
+    dino.h = dino.duck && dino.grounded ? 30 : 50;
+    dino.w = dino.duck && dino.grounded ? 52 : 42;
+    dino.vy += 0.68;
+    dino.y += dino.vy;
+    if (dino.y + dino.h >= GROUND) { dino.y = GROUND - dino.h; dino.vy = 0; dino.grounded = true; }
+
+    nextSpawn--;
+    if (nextSpawn <= 0) {
+      nextSpawn = Math.floor(48 + Math.random() * 48);
+      if (score > 90 && Math.random() < 0.3) {
+        obstacles.push({ x: W + 20, y: GROUND - 66, w: 42, h: 26, kind: 'bird' });
+      } else {
+        const tall = Math.random() < 0.55;
+        obstacles.push({ x: W + 20, y: GROUND - (tall ? 54 : 38), w: tall ? 26 : 36, h: tall ? 54 : 38, kind: 'cactus' });
+      }
+    }
+
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+      const o = obstacles[i]; o.x -= speed;
+      if (o.x + o.w < -30) { obstacles.splice(i, 1); continue; }
+      if (dino.x + 8 < o.x + o.w - 4 && dino.x + dino.w - 8 > o.x + 4 && dino.y + 6 < o.y + o.h - 4 && dino.y + dino.h - 4 > o.y + 4) {
+        state = 'OVER';
+        if (score > best) { best = score; localStorage.setItem('dino_best', String(best)); bestEl.textContent = best; }
+        ovTitle.textContent = 'Run Ended'; ovDesc.textContent = `Distance: ${score} · Best: ${best}.`;
+        startBtn.textContent = 'Play Again'; overlay.classList.remove('hidden');
+      }
+    }
+  }
+
+  function drawDinoSprite(d) {
+    ctx.save();
+    ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = 10;
+    const x = d.x, y = d.y;
+    const stride = d.grounded ? Math.floor(tick / 6) % 2 : 0;
+    ctx.fillStyle = '#e2e8f0';
+    if (d.duck && d.grounded) {
+      // Ducking T-Rex sprite
+      ctx.fillRect(x, y + 8, 12, 8); // tail
+      ctx.fillRect(x + 10, y + 4, 24, 16); // torso
+      ctx.fillRect(x + 32, y + 2, 18, 13); // head
+      ctx.fillStyle = '#06070e'; ctx.fillRect(x + 40, y + 5, 4, 4); // eye
+      ctx.fillStyle = '#22d3ee'; ctx.fillRect(x + 14, y + 6, 14, 3); // back ridge
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(x + 14 + stride * 5, y + 20, 5, 10);
+      ctx.fillRect(x + 25 - stride * 5, y + 20, 5, 10);
+    } else {
+      // Standing/Running T-Rex sprite
+      ctx.fillRect(x, y + 22, 10, 10); // tail tip
+      ctx.fillRect(x + 6, y + 18, 12, 14); // tail base
+      ctx.fillRect(x + 12, y + 14, 18, 22); // torso
+      ctx.fillRect(x + 20, y, 22, 15); // head
+      ctx.fillRect(x + 30, y + 12, 10, 4); // jaw
+      ctx.fillRect(x + 28, y + 22, 6, 4); // arm
+      ctx.fillStyle = '#06070e'; ctx.fillRect(x + 28, y + 4, 4, 4); // eye
+      ctx.fillStyle = '#22d3ee'; ctx.fillRect(x + 12, y + 12, 5, 16); // neon spine
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(x + 14, y + 36, 5, stride === 0 ? 14 : 9);
+      ctx.fillRect(x + 24, y + 36, 5, stride === 1 ? 14 : 9);
+    }
+    ctx.restore();
+  }
+
+  function drawCactus(o) {
+    ctx.save();
+    ctx.shadowColor = '#10b981'; ctx.shadowBlur = 8;
+    const cx = o.x + o.w / 2;
+    ctx.fillStyle = '#10b981';
+    ctx.beginPath(); ctx.roundRect(cx - 5, o.y, 10, o.h, 5); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(o.x, o.y + o.h * 0.28, 8, o.h * 0.36, 4); ctx.fill();
+    ctx.fillRect(o.x + 4, o.y + o.h * 0.52, cx - o.x - 4, 5);
+    ctx.beginPath(); ctx.roundRect(o.x + o.w - 8, o.y + o.h * 0.18, 8, o.h * 0.36, 4); ctx.fill();
+    ctx.fillRect(cx, o.y + o.h * 0.42, o.x + o.w - cx - 4, 5);
+    // Blossom highlight
+    ctx.fillStyle = '#e879f9';
+    ctx.beginPath(); ctx.arc(cx, o.y + 2, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawBird(o) {
+    ctx.save();
+    ctx.shadowColor = '#e879f9'; ctx.shadowBlur = 10;
+    const flap = Math.floor(tick / 8) % 2 === 0;
+    ctx.fillStyle = '#e879f9';
+    ctx.beginPath();
+    ctx.moveTo(o.x, o.y + 12); ctx.lineTo(o.x + 14, o.y + 6); ctx.lineTo(o.x + 34, o.y + 12); ctx.lineTo(o.x + 16, o.y + 18);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath();
+    if (flap) { ctx.moveTo(o.x + 14, o.y + 10); ctx.lineTo(o.x + 22, o.y - 4); ctx.lineTo(o.x + 26, o.y + 10); }
+    else { ctx.moveTo(o.x + 14, o.y + 14); ctx.lineTo(o.x + 22, o.y + 28); ctx.lineTo(o.x + 26, o.y + 14); }
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.fillStyle = '#06070e';
+    ctx.fillRect(0, 0, W, H);
+    if (bgReady) {
+      ctx.save();
+      ctx.globalAlpha = 0.72;
+      ctx.drawImage(bgImg, -bgOffset, 0, W, H - 35);
+      ctx.drawImage(bgImg, W - bgOffset, 0, W, H - 35);
+      ctx.restore();
+    }
+
+    // Neon highway floor
+    ctx.fillStyle = 'rgba(6,7,14,0.85)';
+    ctx.fillRect(0, GROUND, W, H - GROUND);
+    ctx.save();
+    ctx.shadowColor = '#e879f9'; ctx.shadowBlur = 10;
+    ctx.strokeStyle = '#e879f9'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(0, GROUND); ctx.lineTo(W, GROUND); ctx.stroke();
+    ctx.restore();
+
+    obstacles.forEach(o => o.kind === 'cactus' ? drawCactus(o) : drawBird(o));
+    drawDinoSprite(dino);
+  }
+
+  function loop() { update(); draw(); requestAnimationFrame(loop); }
+
+  window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if ([' ','arrowup','arrowdown'].includes(k)) e.preventDefault();
+    if (k === ' ' || k === 'arrowup' || k === 'w') jump();
+    if (k === 'arrowdown' || k === 's') dino.duck = true;
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.key.toLowerCase() === 'arrowdown' || e.key.toLowerCase() === 's') dino.duck = false;
+  });
+
+  canvas.addEventListener('pointerdown', jump);
+  startBtn.addEventListener('click', startRun);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

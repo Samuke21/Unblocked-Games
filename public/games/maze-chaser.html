@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Maze Chaser</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; background: #06070e; color: #f1f5f9;
+    font-family: system-ui, -apple-system, sans-serif; overflow: hidden; user-select: none;
+  }
+  .shell { display: flex; flex-direction: column; height: 100vh; padding: 14px; gap: 10px; }
+  .hud {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px; background: #0c0f1d; border: 1px solid rgba(34,211,238,0.24); border-radius: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+  .stats { display: flex; gap: 24px; }
+  .lbl { font-size: 11px; color: #94a3b8; display: block; }
+  .val { font-size: 18px; font-weight: 700; font-family: ui-monospace, monospace; color: #22d3ee; }
+  .btn {
+    background: #141932; color: #f1f5f9; border: 1px solid rgba(34,211,238,0.22);
+    border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .btn-primary { background: linear-gradient(135deg, #22d3ee, #06b6d4); border-color: transparent; color: #041016; }
+  .stage {
+    position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+    background: #090c18; border: 1px solid rgba(34,211,238,0.28); border-radius: 12px; overflow: hidden;
+  }
+  canvas { display: block; max-width: 100%; max-height: 100%; }
+  .overlay {
+    position: absolute; inset: 0; background: rgba(6,7,14,0.84); backdrop-filter: blur(6px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 24px;
+  }
+  .overlay.hidden { display: none; }
+  .overlay h1 { font-size: 28px; font-weight: 800; color: #fde047; text-shadow: 0 0 18px rgba(250,204,21,0.45); }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="hud">
+    <div class="stats">
+      <div><span class="lbl">Score</span><span id="score" class="val">0</span></div>
+      <div><span class="lbl">Pellets Left</span><span id="pellets" class="val" style="color:#e879f9;">0</span></div>
+      <div><span class="lbl">Lives</span><span id="lives" class="val" style="color:#fde047;">3</span></div>
+    </div>
+    <button id="restartBtn" class="btn" type="button">Restart</button>
+  </div>
+  <div class="stage">
+    <canvas id="c" width="570" height="510"></canvas>
+    <div id="overlay" class="overlay">
+      <h1 id="ovTitle">Maze Chaser</h1>
+      <p id="ovDesc" style="color:#cbd5e1;max-width:340px;font-size:14px;line-height:1.5;">Collect every glowing pellet using Arrow keys or WASD. Power orbs turn ghosts vulnerable.</p>
+      <button id="startBtn" class="btn btn-primary" type="button">Start Chase</button>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const overlay = document.getElementById('overlay');
+  const ovTitle = document.getElementById('ovTitle');
+  const ovDesc = document.getElementById('ovDesc');
+  const startBtn = document.getElementById('startBtn');
+  const restartBtn = document.getElementById('restartBtn');
+  const scoreEl = document.getElementById('score');
+  const pelletsEl = document.getElementById('pellets');
+  const livesEl = document.getElementById('lives');
+
+  const bgImg = new Image();
+  bgImg.src = '/src/assets/images/game_bg_cyber_grid_1796249154753.jpg';
+  let bgReady = false;
+  bgImg.onload = () => { bgReady = true; };
+
+  const SZ = 30;
+  const MAP_TEMPLATE = [
+    "###################",
+    "#O.......#.......O#",
+    "#.##.###.#.###.##.#",
+    "#.................#",
+    "#.##.#.#####.#.##.#",
+    "#....#...#...#....#",
+    "####.### # ###.####",
+    "   #.#       #.#   ",
+    "####.# ## ## #.####",
+    "       #   #       ",
+    "####.# ##### #.####",
+    "   #.#       #.#   ",
+    "####.# ##### #.####",
+    "#........#........#",
+    "#.##.###.#.###.##.#",
+    "#O.......#.......O#",
+    "###################"
+  ];
+
+  let grid = [], state = 'MENU', score = 0, lives = 3, fright = 0, tick = 0;
+  let player, ghosts;
+
+  function buildMap() {
+    grid = MAP_TEMPLATE.map(row => row.split('').map(ch => ch === '#' ? 1 : ch === '.' ? 2 : ch === 'O' ? 3 : 0));
+  }
+
+  function resetPositions() {
+    player = { x: 9, y: 13, dx: 1, dy: 0, ndx: 1, ndy: 0 };
+    ghosts = [
+      { x: 9, y: 7, dx: 1, dy: 0, color: '#f43f5e' },
+      { x: 8, y: 9, dx: 0, dy: -1, color: '#22d3ee' },
+      { x: 10, y: 9, dx: 0, dy: -1, color: '#e879f9' },
+      { x: 9, y: 9, dx: -1, dy: 0, color: '#fb923c' }
+    ];
+  }
+
+  function countPellets() {
+    let n = 0; grid.forEach(r => r.forEach(v => { if (v === 2 || v === 3) n++; })); return n;
+  }
+
+  function startGame() {
+    score = 0; lives = 3; fright = 0; buildMap(); resetPositions(); updateHud();
+    state = 'PLAYING'; overlay.classList.add('hidden');
+  }
+
+  function updateHud() {
+    scoreEl.textContent = score; pelletsEl.textContent = countPellets(); livesEl.textContent = lives;
+  }
+
+  function isWall(x, y) {
+    if (y < 0 || y >= grid.length) return true;
+    return grid[y][(x + grid[0].length) % grid[0].length] === 1;
+  }
+
+  function step() {
+    if (state !== 'PLAYING') return;
+    if (!isWall(player.x + player.ndx, player.y + player.ndy)) { player.dx = player.ndx; player.dy = player.ndy; }
+    if (!isWall(player.x + player.dx, player.y + player.dy)) {
+      player.x = (player.x + player.dx + 19) % 19; player.y += player.dy;
+    }
+
+    const cell = grid[player.y][player.x];
+    if (cell === 2) { grid[player.y][player.x] = 0; score += 10; }
+    else if (cell === 3) { grid[player.y][player.x] = 0; score += 50; fright = 44; }
+    if (fright > 0) fright--;
+
+    ghosts.forEach(g => {
+      const dirs = [{dx:1,dy:0},{dx:-1,dy:0},{dx:0,dy:1},{dx:0,dy:-1}].filter(d => !isWall(g.x + d.dx, g.y + d.dy));
+      const nonRev = dirs.filter(d => !(d.dx === -g.dx && d.dy === -g.dy));
+      const choices = nonRev.length ? nonRev : dirs;
+      if (choices.length) {
+        const pick = choices[Math.floor(Math.random() * choices.length)];
+        g.dx = pick.dx; g.dy = pick.dy;
+        g.x = (g.x + g.dx + 19) % 19; g.y += g.dy;
+      }
+      if (g.x === player.x && g.y === player.y) {
+        if (fright > 0) { score += 200; g.x = 9; g.y = 9; }
+        else {
+          lives -= 1;
+          if (lives <= 0) {
+            state = 'OVER'; ovTitle.textContent = 'Caught in Maze'; ovDesc.textContent = `Final score: ${score}.`;
+            startBtn.textContent = 'Play Again'; overlay.classList.remove('hidden');
+          } else resetPositions();
+        }
+      }
+    });
+
+    updateHud();
+    if (countPellets() === 0) {
+      state = 'OVER'; ovTitle.textContent = 'Maze Cleared!'; ovDesc.textContent = `All pellets collected (${score} points).`;
+      startBtn.textContent = 'Play Again'; overlay.classList.remove('hidden');
+    }
+  }
+
+  function draw() {
+    ctx.fillStyle = '#06070e';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (bgReady) {
+      ctx.save(); ctx.globalAlpha = 0.22; ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height); ctx.restore();
+    }
+
+    for (let y = 0; y < grid.length; y++) {
+      for (let x = 0; x < grid[y].length; x++) {
+        const v = grid[y][x];
+        if (v === 1) {
+          ctx.save();
+          ctx.fillStyle = '#111936';
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.roundRect(x * SZ + 3, y * SZ + 3, SZ - 6, SZ - 6, 5); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        } else if (v === 2) {
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.arc(x * SZ + SZ / 2, y * SZ + SZ / 2, 3, 0, Math.PI * 2); ctx.fill();
+        } else if (v === 3) {
+          ctx.save();
+          ctx.shadowColor = '#e879f9'; ctx.shadowBlur = 12;
+          ctx.fillStyle = '#e879f9';
+          ctx.beginPath(); ctx.arc(x * SZ + SZ / 2, y * SZ + SZ / 2, 7 + Math.sin(tick * 0.15) * 1.2, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+      }
+    }
+
+    if (player) {
+      const px = player.x * SZ + SZ / 2, py = player.y * SZ + SZ / 2;
+      const ang = Math.atan2(player.dy, player.dx);
+      const mouth = (tick % 16 < 8) ? 0.42 : 0.08;
+      ctx.save();
+      ctx.shadowColor = '#facc15'; ctx.shadowBlur = 14;
+      const pGrad = ctx.createRadialGradient(px - 3, py - 3, 2, px, py, SZ * 0.44);
+      pGrad.addColorStop(0, '#fef08a'); pGrad.addColorStop(1, '#eab308');
+      ctx.fillStyle = pGrad;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.arc(px, py, SZ * 0.42, ang + mouth, ang + Math.PI * 2 - mouth); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    if (ghosts) {
+      ghosts.forEach(g => {
+        const gx = g.x * SZ + SZ / 2, gy = g.y * SZ + SZ / 2;
+        const r = SZ * 0.38;
+        ctx.save();
+        const col = fright > 0 ? (fright < 12 && tick % 8 < 4 ? '#f8fafc' : '#3b82f6') : g.color;
+        ctx.shadowColor = col; ctx.shadowBlur = 10; ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(gx, gy - 2, r, Math.PI, 0);
+        ctx.lineTo(gx + r, gy + r * 0.9);
+        ctx.lineTo(gx + r * 0.35, gy + r * 0.55);
+        ctx.lineTo(gx, gy + r * 0.9);
+        ctx.lineTo(gx - r * 0.35, gy + r * 0.55);
+        ctx.lineTo(gx - r, gy + r * 0.9);
+        ctx.closePath(); ctx.fill();
+        ctx.shadowBlur = 0;
+        // Eyes
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(gx - 4, gy - 3, 3.2, 0, Math.PI * 2); ctx.arc(gx + 4, gy - 3, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#06070e';
+        ctx.beginPath(); ctx.arc(gx - 4 + g.dx * 1.4, gy - 3 + g.dy * 1.4, 1.6, 0, Math.PI * 2);
+        ctx.arc(gx + 4 + g.dx * 1.4, gy - 3 + g.dy * 1.4, 1.6, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      });
+    }
+  }
+
+  let last = 0;
+  function loop(now) {
+    tick++;
+    if (now - last > 145) { last = now; step(); }
+    draw(); requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if (['arrowup','arrowdown','arrowleft','arrowright'].includes(k)) e.preventDefault();
+    if (!player) return;
+    if (k === 'arrowup' || k === 'w') { player.ndx = 0; player.ndy = -1; }
+    if (k === 'arrowdown' || k === 's') { player.ndx = 0; player.ndy = 1; }
+    if (k === 'arrowleft' || k === 'a') { player.ndx = -1; player.ndy = 0; }
+    if (k === 'arrowright' || k === 'd') { player.ndx = 1; player.ndy = 0; }
+  });
+
+  startBtn.addEventListener('click', startGame);
+  restartBtn.addEventListener('click', startGame);
+  buildMap(); resetPositions(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

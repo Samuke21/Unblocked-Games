@@ -1,0 +1,410 @@
+[
+  {
+    "id": "grid-serpent",
+    "title": "Snake",
+    "category": "Arcade",
+    "controls": "Arrow Keys / WASD",
+    "year": "1983",
+    "featured": true,
+    "description": "Guide the serpent across the grid maze, collect energy apples, and toggle between solid or wrap-around walls.",
+    "thumbnail": "/src/assets/images/poster_snake_1796248730838.jpg",
+    "iframe": {
+      "src": "/games/serpent.html",
+      "title": "Snake",
+      "width": "100%",
+      "height": "100%",
+      "allow": "fullscreen; gamepad",
+      "sandbox": "allow-scripts allow-same-origin",
+      "html": "<iframe src=\"/games/serpent.html\" title=\"Snake\" width=\"100%\" height=\"100%\" allow=\"fullscreen; gamepad\" sandbox=\"allow-scripts allow-same-origin\" loading=\"eager\"></iframe>"
+    }
+  },
+  {
+    "id": "ultrakill",
+    "title": "ULTRAKILL",
+    "category": "Action",
+    "controls": "WASD & Mouse (Pointer Lock)",
+    "year": "2020",
+    "featured": false,
+    "description": "Fast-paced retro FPS action in the browser—dash, parry, and chain brutal weapon combos in this Unity WebGL edition of ULTRAKILL.",
+    "thumbnail": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1229490/library_600x900.jpg",
+    "iframe": {
+      "src": "https://unblockedgames88.gitlab.io/u1/ultrakill/",
+      "title": "ULTRAKILL",
+      "width": "100%",
+      "height": "100%",
+      "allow": "fullscreen; pointer-lock; autoplay; gamepad",
+      "html": "<iframe src=\"https://unblockedgames88.gitlab.io/u1/ultrakill/\" title=\"ULTRAKILL\" frameborder=\"0\" id=\"frame-game\" allowfullscreen=\"\" allow=\"fullscreen; pointer-lock; autoplay; gamepad\" loading=\"eager\"></iframe>"
+    }
+  },
+  {
+    "id": "space-invaders",
+    "title": "Space Invaders",
+    "category": "Action",
+    "controls": "Arrows / A-D & Space",
+    "year": "1978",
+    "featured": false,
+    "description": "Defend the surface behind destructible shields and clear descending formations of pixel alien invaders.",
+    "thumbnail": "/src/assets/images/poster_invaders_1796248991841.jpg",
+    "iframe": {
+      "src": "/games/space-invaders.html",
+      "title": "Space Invaders",
+      "width": "100%",
+      "height": "100%",
+      "allow": "fullscreen",
+      "sandbox": "allow-scripts allow-same-origin",
+      "html": "<iframe src=\"/games/space-invaders.html\" title=\"Space Invaders\" width=\"100%\" height=\"100%\" allow=\"fullscreen\" sandbox=\"allow-scripts allow-same-origin\" loading=\"eager\"></iframe>"
+    }
+  },
+  {
+    "id": "maze-chaser",
+    "title": "Maze Chaser",
+    "category": "Arcade",
+    "controls": "Arrow Keys / WASD",
+    "year": "1980",
+    "featured": false,
+    "description": "Race through the neon labyrinth collecting every pellet while dodging ghosts or turning the tables with power orbs.",
+    "thumbnail": "/src/assets/images/poster_maze_chaser_1796248994034.jpg",
+    "iframe": {
+      "src": "/games/maze-chaser.html",
+      "title": "Maze Chaser",
+      "width": "100%",
+      "height": "100%",
+      "allow": "fullscreen",
+      "sandbox": "allow-scripts allow-same-origin",
+      "html": "<iframe src=\"/games/maze-chaser.html\" title=\"Maze Chaser\" width=\"100%\" height=\"100%\" allow=\"fullscreen\" sandbox=\"allow-scripts allow-same-origin\" loading=\"eager\"></iframe>"
+    }
+  },
+  {
+    "id": "dino-runner",
+    "title": "Dino Runner",
+    "category": "Action",
+    "controls": "Space / Up / Down",
+    "year": "2014",
+    "featured": false,
+    "description": "Sprint across an endless desert horizon, leaping over tall cacti and ducking beneath swooping flyers.",
+    "thumbnail": "/src/assets/images/poster_dino_runner_1796248993094.jpg",
+    "iframe": {
+      "src": "/games/dino-runner.html",
+      "title": "Dino Runner",
+      "width": "100%",
+      "height": "100%",
+      "allow": "fullscreen",
+      "sandbox": "allow-scripts allow-same-origin",
+      "html": "<iframe src=\"/games/dino-runner.html\" title=\"Dino Runner\" width=\"100%\" height=\"100%\" allow=\"fullscreen\" sandbox=\"allow-scripts allow-same-origin\" loading=\"eager\"></iframe>"
+    }
+  },
+  {
+    "id": "brick-breaker",
+    "title": "Breakout",
+    "category": "Arcade",
+    "controls": "Mouse / Left & Right",
+    "year": "1976",
+    "featured": false,
+    "description": "Deflect energy spheres into layered brick walls, catch wide-paddle and multi-ball power-ups, and clear every stage.",
+    "thumbnail": "/src/assets/images/poster_breakout_1796248730909.jpg",
+    "iframe": {
+      "src": "/games/breaker.html",
+      "title": "Breakout",
+      "width": "100%",
+      "height": "100%",
+      "allow": "fullscreen",
+      "sandbox": "allow-scripts allow-same-origin",
+      "html": "<iframe src=\"/games/breaker.html\" title=\"Breakout\" width=\"100%\" height=\"100%\" allow=\"fullscreen\" sandbox=\"allow-scripts allow-same-origin\" loading=\"eager\"></iframe>"
+    }
+  },
+  {
+    "id": "tile-2048",
+    "title": "2048",
+    "category": "Puzzle",
+    "controls": "Arrow Keys / Swipe",
+    "year": "2014",
+    "featured": false,
+    "description": "Slide numbered ceramic tiles across a 4x4 grid to merge matching pairs and build up to the golden 2048 tile.",
+    "thumbnail": "/src/assets/images/poster_2048_1796248732417.jpg",
+    "iframe": {
+      "src": "/games/2048.html",
+      "title": "2048",
+      "width": "100%",
+      "height": "100%",
+      "allow": "fullscreen",
+      "sandbox": "allow-scripts allow-same-origin",
+      "html": "<iframe src=\"/games/2048.html\" title=\"2048\" width=\"100%\" height=\"100%\" allow=\"fullscreen\" sandbox=\"allow-scripts allow-same-origin\" loading=\"eager\"></iframe>"
+    }
+  },
+  {
+    "id": "block-stacker",
+    "title": "Tetris",
+    "category": "Puzzle",
+    "controls": "Arrows & Space",
+    "year": "1989",
+    "featured": false,
+    "description": "Rotate and drop falling tetromino blocks into complete horizontal rows with ghost placement previews and speed levels.",
+    "thumbnail": "/src/assets/images/poster_tetris_1796248731134.jpg",
+    "iframe": {
+      "src": "/games/tetris.html",
+      "title": "Tetris",
+      "width": "100%",
+      "height": "100%",
+      "allow": "fullscreen",
+      "sandbox": "allow-scripts allow-same-origin",
+      "html": "<iframe src=\"/games/tetris.html\" title=\"Tetris\" width=\"100%\" height=\"100%\" allow=\"fullscreen\" sandbox=\"allow-scripts allow-same-origin\" loading=\"eager\"></iframe>"
+    }
+  },
+  {
+    "id": "memory-match",
+    "title": "Memory Match",
+    "category": "Puzzle",
+    "controls": "Mouse / Click",
+    "year": "Classic",
+    "featured": false,
+    "description": "Flip pairs of geometric symbol tiles, memorize positions, and clear the entire 4x4 board in as few moves as possible.",
+    "thumbnail": "/src/assets/images/poster_memory_match_1796248994838.jpg",
+    "iframe": {
+      "src": "/games/memory-match.html",
+      "title": "Memory Match",
+      "width": "100%",
+      "height": "100%",
+      "allow": "fullscreen",
+      "sandbox": "allow-scripts allow-same-origin",
+      "html": "<iframe src=\"/games/memory-match.html\" title=\"Memory Match\" width=\"100%\" height=\"100%\" allow=\"fullscreen\" sandbox=\"allow-scripts allow-same-origin\" loading=\"eager\"></iframe>"
+    }
+  },
+  {
+    "id": "orbit-drifter",
+    "title": "Asteroids",
+    "category": "Action",
+    "controls": "WASD & Space",
+    "year": "1979",
+    "featured": false,
+    "description": "Pilot a vector starfighter through drifting asteroid fields, split large rocks apart, and survive escalating waves.",
+    "thumbnail": "/src/assets/images/poster_asteroids_1796248731654.jpg",
+    "iframe": {
+      "src": "/games/asteroids.html",
+      "title": "Asteroids",
+      "width": "100%",
+      "height": "100%",
+      "allow": "fullscreen",
+      "sandbox": "allow-scripts allow-same-origin",
+      "html": "<iframe src=\"/games/asteroids.html\" title=\"Asteroids\" width=\"100%\" height=\"100%\" allow=\"fullscreen\" sandbox=\"allow-scripts allow-same-origin\" loading=\"eager\"></iframe>"
+    }
+  },
+  {
+    "id": "mine-grid",
+    "title": "Minesweeper",
+    "category": "Strategy",
+    "controls": "Mouse / Right-Click Flag",
+    "year": "1990",
+    "featured": false,
+    "description": "Analyze numeric proximity clues to clear safe sectors and flag hidden mines across 9x9 and 12x12 tactical boards.",
+    "thumbnail": "/src/assets/images/poster_minesweeper_1796248732411.jpg",
+    "iframe": {
+      "src": "/games/minesweeper.html",
+      "title": "Minesweeper",
+      "width": "100%",
+      "height": "100%",
+      "allow": "fullscreen",
+      "sandbox": "allow-scripts allow-same-origin",
+      "html": "<iframe src=\"/games/minesweeper.html\" title=\"Minesweeper\" width=\"100%\" height=\"100%\" allow=\"fullscreen\" sandbox=\"allow-scripts allow-same-origin\" loading=\"eager\"></iframe>"
+    }
+  },
+  {
+    "id": "sky-glider",
+    "title": "Sky Glider",
+    "category": "Action",
+    "controls": "Click / Spacebar",
+    "year": "2013",
+    "featured": false,
+    "description": "Time each burst of lift to steer your glider cleanly through narrow steel tower gates without losing altitude.",
+    "thumbnail": "svg:glider",
+    "iframe": {
+      "src": "/games/flappy.html",
+      "title": "Sky Glider",
+      "width": "100%",
+      "height": "100%",
+      "allow": "fullscreen",
+      "sandbox": "allow-scripts allow-same-origin",
+      "html": "<iframe src=\"/games/flappy.html\" title=\"Sky Glider\" width=\"100%\" height=\"100%\" allow=\"fullscreen\" sandbox=\"allow-scripts allow-same-origin\" loading=\"eager\"></iframe>"
+    }
+  },
+  {
+    "id": "paddle-duel",
+    "title": "Pong",
+    "category": "Strategy",
+    "controls": "W/S or Mouse · 2P Arrows",
+    "year": "1972",
+    "featured": false,
+    "description": "Challenge an adaptive bot or a second local player on one keyboard in a fast-paced first-to-seven paddle match.",
+    "thumbnail": "svg:pong",
+    "iframe": {
+      "src": "/games/pong.html",
+      "title": "Pong",
+      "width": "100%",
+      "height": "100%",
+      "allow": "fullscreen",
+      "sandbox": "allow-scripts allow-same-origin",
+      "html": "<iframe src=\"/games/pong.html\" title=\"Pong\" width=\"100%\" height=\"100%\" allow=\"fullscreen\" sandbox=\"allow-scripts allow-same-origin\" loading=\"eager\"></iframe>"
+    }
+  },
+  {
+    "id": "snokido-slope",
+    "title": "Slope",
+    "category": "Arcade",
+    "controls": "A/D or Arrow Keys",
+    "year": "2014",
+    "featured": false,
+    "description": "Steer a high-speed neon ball down a steep shifting 3D course, dodging red hazards and razor-thin drops.",
+    "thumbnail": "https://w8.snokido.com/img/slope.jpg?040320",
+    "iframe": {
+      "src": "https://w8.snokido.com/embed/slope",
+      "title": "Slope",
+      "width": "100%",
+      "height": "100%",
+      "allow": "fullscreen; autoplay; gamepad",
+      "html": "<iframe src=\"https://w8.snokido.com/embed/slope\" title=\"Slope\" width=\"100%\" height=\"100%\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"eager\"></iframe>"
+    }
+  },
+  {
+    "id": "snokido-fnf",
+    "title": "Friday Night Funkin'",
+    "category": "Arcade",
+    "controls": "Arrow Keys / WASD",
+    "year": "2020",
+    "featured": false,
+    "description": "Hit the beat arrows in sync with catchy tracks to out-sing every rival in this hit indie rhythm showdown.",
+    "thumbnail": "https://w8.snokido.com/img/large/friday-night-funkin-sserafim.jpg?290126",
+    "iframe": {
+      "src": "https://w8.snokido.com/embed/friday-night-funkin",
+      "title": "Friday Night Funkin'",
+      "width": "100%",
+      "height": "100%",
+      "allow": "fullscreen; autoplay; gamepad",
+      "html": "<iframe src=\"https://w8.snokido.com/embed/friday-night-funkin\" title=\"Friday Night Funkin'\" width=\"100%\" height=\"100%\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"eager\"></iframe>"
+    }
+  },
+  {
+    "id": "snokido-drift-hunters",
+    "title": "Drift Hunters",
+    "category": "Action",
+    "controls": "WASD & Space Handbrake",
+    "year": "2017",
+    "featured": false,
+    "description": "Tune custom drift cars, chain massive sideways drift combos across scenic circuits, and unlock faster rides.",
+    "thumbnail": "https://w8.snokido.com/img/large/drift-hunters.jpg?080124",
+    "iframe": {
+      "src": "https://w8.snokido.com/embed/drift-hunters",
+      "title": "Drift Hunters",
+      "width": "100%",
+      "height": "100%",
+      "allow": "fullscreen; autoplay; gamepad",
+      "html": "<iframe src=\"https://w8.snokido.com/embed/drift-hunters\" title=\"Drift Hunters\" width=\"100%\" height=\"100%\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"eager\"></iframe>"
+    }
+  },
+  {
+    "id": "snokido-run-3",
+    "title": "Run 3",
+    "category": "Arcade",
+    "controls": "Arrow Keys / Space",
+    "year": "2014",
+    "featured": false,
+    "description": "Sprint and leap across crumbling space tunnels, rotating gravity onto any wall to survive hundreds of levels.",
+    "thumbnail": "https://w8.snokido.com/img/run-3.jpg",
+    "iframe": {
+      "src": "https://w8.snokido.com/embed/run-3",
+      "title": "Run 3",
+      "width": "100%",
+      "height": "100%",
+      "allow": "fullscreen; autoplay; gamepad",
+      "html": "<iframe src=\"https://w8.snokido.com/embed/run-3\" title=\"Run 3\" width=\"100%\" height=\"100%\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"eager\"></iframe>"
+    }
+  },
+  {
+    "id": "snokido-stickman-rope",
+    "title": "Stickman Rope",
+    "category": "Arcade",
+    "controls": "Mouse / Click & Hold",
+    "year": "2018",
+    "featured": false,
+    "description": "Swing across neon grapple nodes, build momentum through bouncy pads, and flip cleanly across the finish line.",
+    "thumbnail": "https://w8.snokido.com/img/stickman-rope.jpg",
+    "iframe": {
+      "src": "https://w8.snokido.com/embed/stickman-rope",
+      "title": "Stickman Rope",
+      "width": "100%",
+      "height": "100%",
+      "allow": "fullscreen; autoplay; gamepad",
+      "html": "<iframe src=\"https://w8.snokido.com/embed/stickman-rope\" title=\"Stickman Rope\" width=\"100%\" height=\"100%\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"eager\"></iframe>"
+    }
+  },
+  {
+    "id": "snokido-basket-random",
+    "title": "Basket Random",
+    "category": "Strategy",
+    "controls": "W / Up Arrow · 2P Local",
+    "year": "2020",
+    "featured": false,
+    "description": "One-button ragdoll basketball chaos where gravity, court size, and ball physics randomize after every basket.",
+    "thumbnail": "https://w8.snokido.com/img/large/basket-random.jpg",
+    "iframe": {
+      "src": "https://w8.snokido.com/embed/basket-random",
+      "title": "Basket Random",
+      "width": "100%",
+      "height": "100%",
+      "allow": "fullscreen; autoplay; gamepad",
+      "html": "<iframe src=\"https://w8.snokido.com/embed/basket-random\" title=\"Basket Random\" width=\"100%\" height=\"100%\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"eager\"></iframe>"
+    }
+  },
+  {
+    "id": "snokido-getaway-shootout",
+    "title": "Getaway Shootout",
+    "category": "Action",
+    "controls": "W/E/R · 2P Local",
+    "year": "2018",
+    "featured": false,
+    "description": "Hop, grab power-ups, and blast rivals off moving trains and rooftops in frantic 2-player races to the extraction chopper.",
+    "thumbnail": "https://w8.snokido.com/img/getaway-shootout.jpg",
+    "iframe": {
+      "src": "https://w8.snokido.com/embed/getaway-shootout",
+      "title": "Getaway Shootout",
+      "width": "100%",
+      "height": "100%",
+      "allow": "fullscreen; autoplay; gamepad",
+      "html": "<iframe src=\"https://w8.snokido.com/embed/getaway-shootout\" title=\"Getaway Shootout\" width=\"100%\" height=\"100%\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"eager\"></iframe>"
+    }
+  },
+  {
+    "id": "snokido-rooftop-snipers",
+    "title": "Rooftop Snipers",
+    "category": "Action",
+    "controls": "W/E · 2P Local",
+    "year": "2017",
+    "featured": false,
+    "description": "Two-button physics dueling on high rooftops—time your jumps and shots to knock your opponent off the ledge.",
+    "thumbnail": "https://w8.snokido.com/img/rooftop-snipers.jpg",
+    "iframe": {
+      "src": "https://w8.snokido.com/embed/rooftop-snipers",
+      "title": "Rooftop Snipers",
+      "width": "100%",
+      "height": "100%",
+      "allow": "fullscreen; autoplay; gamepad",
+      "html": "<iframe src=\"https://w8.snokido.com/embed/rooftop-snipers\" title=\"Rooftop Snipers\" width=\"100%\" height=\"100%\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"eager\"></iframe>"
+    }
+  },
+  {
+    "id": "snokido-happy-wheels",
+    "title": "Happy Wheels",
+    "category": "Action",
+    "controls": "Arrow Keys / Z / Space",
+    "year": "2010",
+    "featured": false,
+    "description": "Navigate wild ragdoll obstacle courses packed with ramps, spikes, and destructible vehicles in the browser edition.",
+    "thumbnail": "https://w8.snokido.com/img/happy-wheels.jpg",
+    "iframe": {
+      "src": "https://w8.snokido.com/embed/happy-wheels",
+      "title": "Happy Wheels",
+      "width": "100%",
+      "height": "100%",
+      "allow": "fullscreen; autoplay; gamepad",
+      "html": "<iframe src=\"https://w8.snokido.com/embed/happy-wheels\" title=\"Happy Wheels\" width=\"100%\" height=\"100%\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"eager\"></iframe>"
+    }
+  }
+]

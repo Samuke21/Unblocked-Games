@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sky Glider</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; background: #06070e; color: #f1f5f9;
+    font-family: system-ui, -apple-system, sans-serif; overflow: hidden; user-select: none;
+  }
+  .shell { display: flex; flex-direction: column; height: 100vh; padding: 14px; gap: 10px; }
+  .hud {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px; background: #0c0f1d; border: 1px solid rgba(34,211,238,0.24); border-radius: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+  .stats { display: flex; gap: 24px; }
+  .lbl { font-size: 11px; color: #94a3b8; display: block; }
+  .val { font-size: 18px; font-weight: 700; font-family: ui-monospace, monospace; color: #22d3ee; }
+  .stage {
+    position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+    background: #090c18; border: 1px solid rgba(34,211,238,0.28); border-radius: 12px; overflow: hidden;
+  }
+  canvas { display: block; max-width: 100%; max-height: 100%; cursor: pointer; }
+  .overlay {
+    position: absolute; inset: 0; background: rgba(6,7,14,0.82); backdrop-filter: blur(5px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 24px;
+  }
+  .overlay.hidden { display: none; }
+  .overlay h1 { font-size: 28px; font-weight: 800; color: #22d3ee; text-shadow: 0 0 18px rgba(34,211,238,0.45); }
+  .btn {
+    background: linear-gradient(135deg, #22d3ee, #06b6d4); color: #041016; border: none; border-radius: 8px;
+    padding: 10px 20px; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="hud">
+    <div class="stats">
+      <div><span class="lbl">Gates Cleared</span><span id="score" class="val">0</span></div>
+      <div><span class="lbl">Best</span><span id="best" class="val" style="color:#e879f9;">0</span></div>
+    </div>
+    <span style="font-size:13px;color:#94a3b8;">Click or Press Space to Boost</span>
+  </div>
+  <div class="stage">
+    <canvas id="c" width="760" height="480"></canvas>
+    <div id="overlay" class="overlay">
+      <h1 id="ovTitle">Sky Glider</h1>
+      <p id="ovDesc" style="color:#cbd5e1;font-size:14px;max-width:340px;">Boost your cyber glider cleanly between the illuminated neon energy pylons.</p>
+      <button id="startBtn" class="btn" type="button">Launch Glider</button>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const overlay = document.getElementById('overlay');
+  const ovTitle = document.getElementById('ovTitle');
+  const ovDesc = document.getElementById('ovDesc');
+  const startBtn = document.getElementById('startBtn');
+  const scoreEl = document.getElementById('score');
+  const bestEl = document.getElementById('best');
+
+  const bgImg = new Image();
+  bgImg.src = '/src/assets/images/game_bg_desert_sunset_1796249154610.jpg';
+  let bgReady = false;
+  bgImg.onload = () => { bgReady = true; };
+
+  const W = canvas.width, H = canvas.height;
+  let state = 'MENU', score = 0, best = Number(localStorage.getItem('sky_glider_best') || 0);
+  let glider = { x: 175, y: H / 2, vy: 0, r: 15 };
+  let pipes = [], trail = [], frame = 0, bgScroll = 0;
+  bestEl.textContent = best;
+
+  function reset() {
+    glider = { x: 175, y: H / 2, vy: -5.5, r: 15 };
+    pipes = []; trail = []; score = 0; frame = 0;
+    scoreEl.textContent = '0'; state = 'PLAYING'; overlay.classList.add('hidden');
+  }
+
+  function flap() {
+    if (state === 'PLAYING') {
+      glider.vy = -6.8;
+      for (let i = 0; i < 6; i++) {
+        trail.push({ x: glider.x - 16, y: glider.y + (Math.random() - 0.5) * 8, vx: -2 - Math.random() * 2, vy: (Math.random() - 0.5) * 1.5, life: 1 });
+      }
+    } else reset();
+  }
+
+  function endRun() {
+    state = 'OVER';
+    if (score > best) { best = score; localStorage.setItem('sky_glider_best', String(best)); bestEl.textContent = best; }
+    ovTitle.textContent = 'Crash Landing'; ovDesc.textContent = `Gates cleared: ${score} · Personal best: ${best}.`;
+    startBtn.textContent = 'Play Again'; overlay.classList.remove('hidden');
+  }
+
+  function update() {
+    if (state !== 'PLAYING') return;
+    frame++; bgScroll = (bgScroll + 1.2) % W;
+    glider.vy += 0.34; glider.y += glider.vy;
+
+    if (frame % 95 === 0) {
+      const gap = 148, topH = 56 + Math.random() * (H - gap - 112);
+      pipes.push({ x: W + 40, w: 62, topH, gap, passed: false });
+    }
+
+    for (let i = pipes.length - 1; i >= 0; i--) {
+      const p = pipes[i]; p.x -= 3.6;
+      if (!p.passed && p.x + p.w < glider.x) { p.passed = true; score += 1; scoreEl.textContent = score; }
+      if (glider.x + glider.r > p.x && glider.x - glider.r < p.x + p.w) {
+        if (glider.y - glider.r < p.topH || glider.y + glider.r > p.topH + p.gap) return endRun();
+      }
+      if (p.x + p.w < -20) pipes.splice(i, 1);
+    }
+
+    for (let i = trail.length - 1; i >= 0; i--) {
+      const t = trail[i]; t.x += t.vx; t.y += t.vy; t.life -= 0.05;
+      if (t.life <= 0) trail.splice(i, 1);
+    }
+
+    if (glider.y - glider.r < 0 || glider.y + glider.r > H) endRun();
+  }
+
+  function draw() {
+    ctx.fillStyle = '#06070e';
+    ctx.fillRect(0, 0, W, H);
+    if (bgReady) {
+      ctx.save(); ctx.globalAlpha = 0.68;
+      ctx.drawImage(bgImg, -bgScroll, 0, W, H);
+      ctx.drawImage(bgImg, W - bgScroll, 0, W, H);
+      ctx.restore();
+    }
+
+    // Neon Energy Pylons
+    pipes.forEach(p => {
+      const grad = ctx.createLinearGradient(p.x, 0, p.x + p.w, 0);
+      grad.addColorStop(0, '#0f172a'); grad.addColorStop(0.5, '#1e293b'); grad.addColorStop(1, '#090d16');
+      ctx.save();
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2;
+      ctx.fillRect(p.x, 0, p.w, p.topH); ctx.strokeRect(p.x, -2, p.w, p.topH + 2);
+      const botY = p.topH + p.gap;
+      ctx.fillRect(p.x, botY, p.w, H - botY); ctx.strokeRect(p.x, botY, p.w, H - botY + 2);
+      ctx.shadowColor = '#e879f9'; ctx.shadowBlur = 12; ctx.fillStyle = '#e879f9';
+      ctx.fillRect(p.x - 4, p.topH - 10, p.w + 8, 10);
+      ctx.fillRect(p.x - 4, botY, p.w + 8, 10);
+      ctx.restore();
+    });
+
+    // Exhaust particles
+    trail.forEach(t => {
+      ctx.save(); ctx.globalAlpha = t.life; ctx.fillStyle = '#e879f9';
+      ctx.beginPath(); ctx.arc(t.x, t.y, 4 * t.life, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    });
+
+    // Illustrated Cyber Glider
+    ctx.save();
+    ctx.translate(glider.x, glider.y);
+    ctx.rotate(Math.max(-0.45, Math.min(0.55, glider.vy * 0.06)));
+    ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = 14;
+    ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(22, 0); ctx.lineTo(-14, -12); ctx.lineTo(-8, -3); ctx.lineTo(-18, 0); ctx.lineTo(-8, 3); ctx.lineTo(-14, 12);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#22d3ee';
+    ctx.beginPath(); ctx.ellipse(5, 0, 7, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#e879f9';
+    ctx.fillRect(-19, -3, 7, 6);
+    ctx.restore();
+  }
+
+  function loop() { update(); draw(); requestAnimationFrame(loop); }
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === ' ' || e.key === 'ArrowUp' || e.key.toLowerCase() === 'w') { e.preventDefault(); flap(); }
+  });
+  canvas.addEventListener('pointerdown', flap);
+  startBtn.addEventListener('click', reset);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
